@@ -1,0 +1,8 @@
+# 本機建置、個人登入設定與系統檔案
+/build/
+/dist/
+.DS_Store
+local.water-reminder.yushi.plist
+*.log
+.env
+.env.*
