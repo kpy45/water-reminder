@@ -1,6 +1,10 @@
 # 雨時：macOS 本機喝水提醒
 
-雙擊 `開啟雨時.command`，或直接開啟 `build/雨時.app`。啟動後在選單列找「水滴／雨時」，工具預設安靜待命，不會立即覆蓋畫面。
+## 安裝與開啟
+
+解壓縮 App 分享包，或依下方「取得原始碼與修改」編譯。將解壓縮後的 `雨時.app` 或編譯出的 `build/雨時.app` 拖到 Finder 的「應用程式」資料夾，雙擊 `/Applications/雨時.app`。啟動後在選單列找「水滴／雨時」，工具預設安靜待命，不會立即覆蓋畫面。
+
+專案內的 `開啟雨時.command` 會優先開啟 `/Applications/雨時.app`。若該位置沒有可執行的雨時，腳本會開啟專案內的 `build/雨時.app`，缺少該資料夾時會先編譯。
 
 點選選單列中的「立即下場雨」可試播。雨滴畫面會在目前接上的每個螢幕顯示「200 ml／該喝水囉」，可選擇「喝好了，繼續今天」、「５ 分鐘後提醒」或「關閉」。按 ESC 也可隨時關閉。關閉後會嘗試回到原本使用的應用程式。
 
@@ -22,18 +26,18 @@
 
 ## 登入自動啟動
 
-雙擊 `啟用自動啟動.command` 可啟用；腳本會依你目前的專案位置產生個人設定，需有 Apple Command Line Tools 提供的 Python 3。移動專案後請重新執行。下載原始碼或單純開啟 App 不會自行設定登入啟動。
+安裝後，雙擊專案內的 `啟用自動啟動.command`。腳本需要 Apple Command Line Tools 提供的 Python 3，會將設定寫入 `~/Library/LaunchAgents/local.water-reminder.yushi.plist`，並立即嘗試啟動雨時。之後每次登入 macOS 圖形桌面時，系統會執行 `/Applications/雨時.app/Contents/MacOS/WaterReminder`。
 
-使用者層設定位置為 `~/Library/LaunchAgents/local.water-reminder.yushi.plist`。macOS 登入圖形桌面時啟動專案中的 `build/雨時.app/Contents/MacOS/WaterReminder`，因此請保留本專案路徑。並非尚未登入系統時執行的 daemon。
+若「應用程式」裡沒有可執行的雨時，腳本會改用專案內的 `build/雨時.app`，必要時先編譯。使用這個版本時請保留專案位置。移動專案中的 App 或改為安裝到「應用程式」後，請重新執行 `啟用自動啟動.command` 更新路徑。
 
-「結束雨時」只結束目前執行，下次登入仍會啟動。要完全移除登入啟動，雙擊 `停用自動啟動.command`；它會停止目前的 LaunchAgent 並刪除該使用者層 plist。選單列「暫停整點提醒」只影響這次執行。
+要取消登入啟動，雙擊 `停用自動啟動.command`，腳本會停止登入服務並移除上述設定檔。若先前手動開啟的雨時仍在執行，可從選單列選擇「結束雨時」。單獨選擇「結束雨時」或「暫停整點提醒」只影響本次執行，下次登入仍會啟動。
 
 程式使用本機檔案鎖防止重複啟動。操作日誌位於 `~/Library/Logs/WaterReminder.log`，只記錄啟動、提醒顯示／關閉等事件。排程與登入載入狀態已驗證，尚未以實際登出／重新登入驗證。
 
-執行中的工具可透過下列命令立即試播：
+使用已安裝的雨時時，可透過下列命令立即試播。若使用開發版，請在專案目錄將 `/Applications` 換成 `./build`。
 
 ```sh
-./build/雨時.app/Contents/MacOS/WaterReminder --preview
+/Applications/雨時.app/Contents/MacOS/WaterReminder --preview
 ```
 
 ## 取得原始碼與修改
@@ -57,7 +61,7 @@ open build/雨時.app
 - `啟用自動啟動.command`／`停用自動啟動.command`：個人登入啟動設定。
 - `index.html`／`start.command`：早期網頁視覺原型；不是原生 App 的執行依賴。
 
-修改 Swift 原始碼後，先從選單列結束雨時，再重新執行 `./build.command` 及開啟 App。可用以下命令單獨執行隔離資料測試：
+修改 Swift 原始碼後，先從選單列結束雨時，再執行 `./build.command` 和 `open build/雨時.app`，即可直接測試新編譯的版本。若要讓登入時也使用新版，請結束測試中的雨時，再用新版替換「應用程式」內的 `雨時.app`。可用以下命令單獨執行隔離資料測試：
 
 ```sh
 ./build/雨時.app/Contents/MacOS/WaterReminder --self-test

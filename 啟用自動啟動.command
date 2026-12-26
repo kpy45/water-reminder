@@ -1,11 +1,15 @@
 #!/bin/zsh
 set -e
 cd "${0:A:h}"
-[[ -x "build/雨時.app/Contents/MacOS/WaterReminder" ]] || ./build.command
+APP_EXECUTABLE="/Applications/雨時.app/Contents/MacOS/WaterReminder"
+if [[ ! -x "$APP_EXECUTABLE" ]]; then
+  APP_EXECUTABLE="$PWD/build/雨時.app/Contents/MacOS/WaterReminder"
+  [[ -x "$APP_EXECUTABLE" ]] || ./build.command
+fi
 LOGIN_PLIST="$HOME/Library/LaunchAgents/local.water-reminder.yushi.plist"
 mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
 # 用 plistlib 正確處理路徑中的空白、中文與 XML 特殊字元。
-APP_EXECUTABLE="$PWD/build/雨時.app/Contents/MacOS/WaterReminder" LOGIN_PLIST="$LOGIN_PLIST" /usr/bin/python3 - <<'PYTHON'
+APP_EXECUTABLE="$APP_EXECUTABLE" LOGIN_PLIST="$LOGIN_PLIST" /usr/bin/python3 - <<'PYTHON'
 import os, plistlib
 from pathlib import Path
 home = Path.home()
@@ -22,4 +26,4 @@ with open(os.environ["LOGIN_PLIST"], "wb") as f:
 PYTHON
 launchctl bootout "gui/$(id -u)/local.water-reminder.yushi" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$LOGIN_PLIST"
-echo '已啟用雨時登入自動啟動。移動專案後請重新執行本腳本。'
+echo '已啟用雨時登入自動啟動。移動雨時.app 後請重新執行本腳本。'
